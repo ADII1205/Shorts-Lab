@@ -1,6 +1,7 @@
 # Shorts Lab
 **Private, browser-based conversion analytics for short-form video.**
 
+![Shorts Lab analytics dashboard showing sample data](docs/analytics-dashboard.png)
 
 Shorts Lab compares video performance on **subscribers per 1,000 covered views**, not just reach. The demo uses invented data. Imported data is processed in browser memory, is not persisted, and is never sent to a server by the app.
 
