@@ -1,4 +1,6 @@
 # Shorts Lab
+
+**[Open the live demo on Vercel ↗](https://shorts-lab-theta.vercel.app/)**
 **Private, browser-based conversion analytics for short-form video.**
 
 ![Shorts Lab analytics dashboard showing sample data](docs/analytics-dashboard.png)
