@@ -110,7 +110,7 @@ for (const id of ['query','threshold','sort','dimension']) $(id).addEventListene
 $('previous').addEventListener('click',()=>{page--;render();});
 $('next').addEventListener('click',()=>{page++;render();});
 $('export').addEventListener('click',()=>{
-  const lines = [['Video title','Views',data.isNet ? 'Net subscribers' : 'Subscribers gained','Subscribers per 1000 views','Duration (seconds)','Topic','Hook'],...shown.map(v=>[v.title,v.views,v.subs,rate(v.subs,v.views)?.toFixed(4),v.seconds,v.topic,v.hook])];
+  const lines = [['Video title','Views',data.isNet ? 'Net subscribers' : 'Subscribers gained','Subscribers per 1000 views','Duration (seconds)','Topic','Hook'],...shown.map(v=>[v.title,v.views,v.subs,rate(v.subs,v.views) == null ? null : Number(rate(v.subs,v.views).toFixed(4)),v.seconds,v.topic,v.hook])];
   const url = URL.createObjectURL(new Blob([lines.map(row=>row.map(csvEscape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
   const a = el('a');a.href=url;a.download='shorts-lab-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });

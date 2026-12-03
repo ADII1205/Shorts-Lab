@@ -1,0 +1,45 @@
+# Shorts Lab
+**Private, browser-based conversion analytics for short-form video.**
+
+
+Shorts Lab compares video performance on **subscribers per 1,000 covered views**, not just reach. The demo uses invented data. Imported data is processed in browser memory, is not persisted, and is never sent to a server by the app.
+
+## Try locally
+
+Requires Python 3 and Node.js 22 for development verification. No dependencies are required to run the app.
+
+    npm start
+    # Open http://127.0.0.1:8080/
+    npm test
+
+Serve the repository root on any static host; there is no build command, environment variable, API key, or backend. Serve with HTTP(S), not by opening the HTML as a file; the app uses browser modules.
+
+## Import a report
+
+In YouTube Studio analytics, export a **video-level** table as CSV. If comparing only Shorts, select a Shorts-only source report first; title text and duration do not prove content type. Unzip a download first if needed. Use the table with one row per video, not by-date chart data.
+
+| Column | Meaning |
+|---|---|
+| Views | Required: nonnegative integer |
+| Video title or Content | Required: video title or content ID |
+| Subscribers / Net subscribers / Subscribers gained | Optional; signed integer, and blanks remain unknown |
+| Duration / Duration (seconds) | Optional; accepts seconds or MM:SS/HH:MM:SS |
+| Hook / Topic | Optional custom tags added to the CSV by the creator |
+
+The importer handles UTF-8 BOM, comma/semicolon/tab delimiters, quoted values, embedded newlines, and common English header aliases. It skips totals, duplicate video IDs, and visibly reports malformed data rows. Localized headers and split reports are not mapped or merged automatically.
+
+## Read the result
+
+The group conversion rate is **1,000 × sum of recorded subscribers ÷ views on rows with a subscriber value**. This is a pooled, view-weighted rate, not the mean of the video-level rates. Blank subscriber cells are excluded from both components; zero covered views yields no rate. The workspace labels gains separately when only the explicit “Subscribers gained” column exists. A sample under 500 covered views or three measured videos is flagged. A high ratio based on a tiny or cherry-picked sample is not a reliable forecast. The data cannot show whether a topic or hook *caused* conversion.
+
+The detail table keeps searchable, paginated rows and supports an export of the current filtered result. The scatterplot renders at most 1,500 matching measured rows; the table/export still retain every match. CSV input is capped at 10 MB and 15,000 video rows. CSV export protects common spreadsheet formula prefixes.
+
+## Engineering
+
+- `src/csv.js`: parsing, validation, schema matching, and deduplication.
+- `src/analytics.js`: weighted metrics, segmentation, spreadsheet-safe quoting.
+- `src/app.js`: accessible dashboard, chart, input and export flows.
+- `test/`: Node-native unit tests; no package install.
+- `scripts/smoke.cjs`: optional Playwright + Python browser check (install Playwright in your development environment and use Playwright Chromium or set `CHROMIUM_PATH`).
+
+Independent creator tool; not affiliated with YouTube.
