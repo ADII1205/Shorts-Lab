@@ -37,6 +37,10 @@ The group conversion rate is **1,000 × sum of recorded subscribers ÷ views on 
 
 The detail table keeps searchable, paginated rows and supports an export of the current filtered result. The scatterplot renders at most 1,500 matching measured rows; the table/export still retain every match. CSV input is capped at 10 MB and 15,000 video rows. CSV export protects common spreadsheet formula prefixes.
 
+## Worked conversion example
+
+Suppose a synthetic report has 1,000 views and 5 net subscribers for video A, 9,000 views and 9 net subscribers for video B, and 2,000 views with a blank subscriber field for video C. The covered sample is 10,000 views and 14 subscribers, so its pooled rate is 1.4 subscribers per 1,000 covered views. Averaging the two individual rates (5 and 1) would instead produce 3, which is not the metric used by Shorts Lab. Video C contributes to overall reach but not the covered conversion denominator. A recorded zero is different from a blank: it is a known subscriber value and its views belong in the denominator.
+
 ## Engineering
 
 - `src/csv.js`: parsing, validation, schema matching, and deduplication.
