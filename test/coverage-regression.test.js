@@ -20,3 +20,12 @@ test('CSV export protects string formulas but preserves numeric negatives',()=>{
  assert.equal(csvEscape(-5),'"-5"');
  assert.equal(csvEscape('a"b'),'"a""b"');
 });
+
+import {importCSV} from '../src/csv.js';
+test('CSV size limit counts UTF-8 bytes, not just string length',()=>{
+ const text='Video title,Views\n'+ 'अ'.repeat(3_400_000)+',1';
+ assert.ok(text.length<10_000_000);
+ assert.throws(()=>importCSV(text),/10 MB limit/);
+ assert.throws(()=>importCSV(null),/must be text/);
+ assert.equal(importCSV('Video title,Views\nमराठी,2').videos[0].title,'मराठी');
+});
