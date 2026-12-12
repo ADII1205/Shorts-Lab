@@ -14,7 +14,7 @@ const pageSize = 10;
 function activeVideos() {
   const query = $('query').value.trim().toLowerCase(), threshold = Number($('threshold').value);
   const key = v => $('sort').value === 'rate' ? rate(v.subs,v.views) : v[$('sort').value];
-  return data.videos.filter(v => v.views >= threshold && v.title.toLowerCase().includes(query))
+  return data.videos.filter(v => v.views >= threshold && [v.title,v.topic,v.hook,v.id].some(text=>text.toLowerCase().includes(query)))
     .sort((a,b) => (key(b) ?? -Infinity) - (key(a) ?? -Infinity) || b.views - a.views);
 }
 function draw(videos) {

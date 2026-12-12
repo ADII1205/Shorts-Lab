@@ -28,6 +28,10 @@ const {chromium} = require('playwright');
     await page.getByRole('searchbox').fill('brain');
     assert.ok(await page.locator('tbody tr').count() > 0);
     assert.ok(await page.locator('tbody tr').count() < 10);
+    for(const term of ['D01','curiosity gap','heart']){
+      await page.getByRole('searchbox').fill(term);
+      assert.ok(await page.locator('tbody tr').count()>0);
+    }
     await page.locator('#dimension').selectOption('seconds');
     assert.match(await page.locator('#groups').innerText(),/seconds/);
     await page.locator('#file').setInputFiles({name:'Studio.csv',mimeType:'text/csv',buffer:Buffer.from('Content,Video title,Views,Subscribers,Duration\nTotal,,200,3,\nz,A title,200,3,40')});
