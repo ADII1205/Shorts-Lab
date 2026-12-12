@@ -39,3 +39,9 @@ test('export and reimport preserve missing, gained and net subscriber columns', 
     assert.deepEqual(restored, report);
   }
 });
+
+test('rejects ambiguous metric columns without rejecting repeated ignored fields',()=>{
+  assert.throws(()=>importCSV('Title,Views, VIEWS \nA,20,200'), /Duplicate column: views/);
+  assert.throws(()=>importCSV('Title;Views;Subscribers;Subscribers\nA;20;2;3'), /Duplicate column/);
+  assert.equal(importCSV('Title,Views,Other,Other\nA,20,4,6').videos[0].views,20);
+});
