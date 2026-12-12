@@ -22,3 +22,18 @@ export function csvEscape(value) {
   if (typeof value === 'string' && /^\s*[=+\-@\t\r]/.test(str)) str = "'" + str;
   return '"' + str.replaceAll('"', '""') + '"';
 }
+
+export function reportCSV(videos, {hasSubscribers, isNet}) {
+  const columns = ['Video title', 'Views'];
+  if (hasSubscribers) columns.push(isNet ? 'Net subscribers' : 'Subscribers gained', 'Subscribers per 1000 views');
+  columns.push('Duration (seconds)', 'Topic', 'Hook');
+  const rows = videos.map(v => {
+    const row = [v.title, v.views];
+    if (hasSubscribers) {
+      const conversion = rate(v.subs, v.views);
+      row.push(v.subs, conversion == null ? null : Number(conversion.toFixed(4)));
+    }
+    return [...row, v.seconds, v.topic, v.hook];
+  });
+  return [columns, ...rows].map(row => row.map(csvEscape).join(',')).join('\r\n');
+}
