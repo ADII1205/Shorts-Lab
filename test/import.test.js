@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { importCSV, parseCSV } from '../src/csv.js';
-import { summarize, segment, csvEscape, reportCSV } from '../src/analytics.js';
+import { viewTicks, summarize, segment, csvEscape, reportCSV } from '../src/analytics.js';
 
 test('handles BOM, CRLF, embedded newline, comma and quotes', () => {
   assert.deepEqual(parseCSV('\uFEFFA,B\r\n1,"comma, ""quotes""\nand newline"\r\n'), [['A','B'],['1','comma, "quotes"\nand newline']]);
@@ -44,4 +44,11 @@ test('rejects ambiguous metric columns without rejecting repeated ignored fields
   assert.throws(()=>importCSV('Title,Views, VIEWS \nA,20,200'), /Duplicate column: views/);
   assert.throws(()=>importCSV('Title;Views;Subscribers;Subscribers\nA;20;2;3'), /Duplicate column/);
   assert.equal(importCSV('Title,Views,Other,Other\nA,20,4,6').videos[0].views,20);
+});
+
+test('view axis labels stay within the data domain at powers of ten',()=>{
+  assert.deepEqual(viewTicks(9),[1,9]);
+  assert.deepEqual(viewTicks(99),[10]);
+  assert.deepEqual(viewTicks(100),[10,100]);
+  assert.ok(viewTicks(Number.MAX_SAFE_INTEGER).length<=6);
 });

@@ -1,5 +1,5 @@
 import { importCSV } from './csv.js';
-import { rate, summarize, segment, reportCSV } from './analytics.js';
+import { viewTicks, rate, summarize, segment, reportCSV } from './analytics.js';
 import { demo } from './demo.js';
 const $ = id => document.getElementById(id);
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(n);
@@ -38,11 +38,11 @@ function draw(videos) {
     drawSVG('text',{x:5,y:py(y)+4,fill:'#546861','font-size':10},fmt(y));
   }
   const px = views => 53 + Math.log10(views+1)/maxX*360;
-  for(let i=1;i<=maxX;i++){
-    const value=10**i;
-    const x=px(value-1);
+  const axis = new Intl.NumberFormat('en', {notation:'compact',maximumFractionDigits:1});
+  for(const value of viewTicks(Math.max(...valid.map(v=>v.views)))){
+    const x=px(value);
     drawSVG('line',{x1:x,x2:x,y1:25,y2:195,stroke:'#e0e5d7'});
-    drawSVG('text',{x,y:210,fill:'#546861','font-size':10,'text-anchor':'middle'},fmt(value));
+    drawSVG('text',{x,y:210,fill:'#546861','font-size':10,'text-anchor':'middle'},axis.format(value));
   }
   for(const v of marks){
     const mark = drawSVG('circle',{cx:px(v.views),cy:py(rate(v.subs,v.views)),r:5,fill:v.subs < 0 ? '#9d4c31':'#247961',opacity:.69});
