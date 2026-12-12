@@ -1,5 +1,5 @@
 import { importCSV } from './csv.js';
-import { rate, summarize, segment, csvEscape } from './analytics.js';
+import { viewTicks, rate, summarize, segment, reportCSV } from './analytics.js';
 import { demo } from './demo.js';
 const $ = id => document.getElementById(id);
 const fmt = n => n == null ? '—' : new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(n);
@@ -14,7 +14,7 @@ const pageSize = 10;
 function activeVideos() {
   const query = $('query').value.trim().toLowerCase(), threshold = Number($('threshold').value);
   const key = v => $('sort').value === 'rate' ? rate(v.subs,v.views) : v[$('sort').value];
-  return data.videos.filter(v => v.views >= threshold && v.title.toLowerCase().includes(query))
+  return data.videos.filter(v => v.views >= threshold && [v.title,v.topic,v.hook,v.id].some(text=>text.toLowerCase().includes(query)))
     .sort((a,b) => (key(b) ?? -Infinity) - (key(a) ?? -Infinity) || b.views - a.views);
 }
 function draw(videos) {
@@ -38,11 +38,11 @@ function draw(videos) {
     drawSVG('text',{x:5,y:py(y)+4,fill:'#546861','font-size':10},fmt(y));
   }
   const px = views => 53 + Math.log10(views+1)/maxX*360;
-  for(let i=1;i<=maxX;i++){
-    const value=10**i;
-    const x=px(value-1);
+  const axis = new Intl.NumberFormat('en', {notation:'compact',maximumFractionDigits:1});
+  for(const value of viewTicks(Math.max(...valid.map(v=>v.views)))){
+    const x=px(value);
     drawSVG('line',{x1:x,x2:x,y1:25,y2:195,stroke:'#e0e5d7'});
-    drawSVG('text',{x,y:210,fill:'#546861','font-size':10,'text-anchor':'middle'},fmt(value));
+    drawSVG('text',{x,y:210,fill:'#546861','font-size':10,'text-anchor':'middle'},axis.format(value));
   }
   for(const v of marks){
     const mark = drawSVG('circle',{cx:px(v.views),cy:py(rate(v.subs,v.views)),r:5,fill:v.subs < 0 ? '#9d4c31':'#247961',opacity:.69});
@@ -110,8 +110,7 @@ for (const id of ['query','threshold','sort','dimension']) $(id).addEventListene
 $('previous').addEventListener('click',()=>{page--;render();});
 $('next').addEventListener('click',()=>{page++;render();});
 $('export').addEventListener('click',()=>{
-  const lines = [['Video title','Views',data.isNet ? 'Net subscribers' : 'Subscribers gained','Subscribers per 1000 views','Duration (seconds)','Topic','Hook'],...shown.map(v=>[v.title,v.views,v.subs,rate(v.subs,v.views) == null ? null : Number(rate(v.subs,v.views).toFixed(4)),v.seconds,v.topic,v.hook])];
-  const url = URL.createObjectURL(new Blob([lines.map(row=>row.map(csvEscape).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const url = URL.createObjectURL(new Blob([reportCSV(shown,data)],{type:'text/csv;charset=utf-8'}));
   const a = el('a');a.href=url;a.download='shorts-lab-filtered.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 setReport(demo,'Synthetic demo');

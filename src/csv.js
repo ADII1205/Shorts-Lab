@@ -50,12 +50,17 @@ export function importCSV(text) {
     if (col.views >= 0 && (col.title >= 0 || col.id >= 0)) break;
   }
   if (!rows || col.views < 0 || (col.title < 0 && col.id < 0)) throw new Error('Use a video-level CSV with Views and Video title or Content. Date-only exports are not supported.');
+  for (const index of Object.values(col)) {
+    if (index >= 0 && headers.lastIndexOf(headers[index]) !== index) {
+      throw new Error('Duplicate column: ' + headers[index] + '. Keep a single copy before importing.');
+    }
+  }
   if (rows.length > 15001) throw new Error('Use a report with no more than 15,000 video rows.');
   const videos = [], skipped = [], seen = new Set();
   for (const [i, row] of rows.slice(1).entries()) {
     const get = k => row[col[k]]?.trim() ?? '';
     const id = get('id'), title = get('title') || id, views = integer(get('views'));
-    if ((!id || /^total$/i.test(id)) && (!title || /^total$/i.test(title))) continue;
+    if (title && (!id || /^total$/i.test(id)) && (!title || /^total$/i.test(title))) continue;
     if (row.length !== headers.length || !title || views === null || (id && seen.has(id))) { skipped.push(i + 2); continue; }
     const subs = integer(get('subs'), true);
     if (id) seen.add(id);
