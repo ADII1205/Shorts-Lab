@@ -25,3 +25,9 @@ test('rejects date reports and reports no subscriber measurement correctly', () 
   assert.equal(summarize(importCSV('Title,Views\nA,3').videos).subs, null);
   assert.equal(csvEscape('=1+1'), '"\'=1+1"');
 });
+
+test('reports missing video identifiers while excluding summary rows', () => {
+  const report = importCSV('Content,Title,Views\n,,50\nTotal,,60\nabc,,10');
+  assert.deepEqual(report.skipped, [2]);
+  assert.equal(report.videos[0].title, 'abc');
+});

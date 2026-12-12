@@ -54,7 +54,7 @@ export function importCSV(text) {
   for (const [i, row] of rows.slice(1).entries()) {
     const get = k => row[col[k]]?.trim() ?? '';
     const id = get('id'), title = get('title') || id, views = integer(get('views'));
-    if ((!id || /^total$/i.test(id)) && (!title || /^total$/i.test(title))) continue;
+    if (title && (!id || /^total$/i.test(id)) && (!title || /^total$/i.test(title))) continue;
     if (row.length !== headers.length || !title || views === null || (id && seen.has(id))) { skipped.push(i + 2); continue; }
     const subs = integer(get('subs'), true);
     if (id) seen.add(id);
