@@ -40,7 +40,8 @@ function duration(v) {
   return integer(v);
 }
 export function importCSV(text) {
-  if (text.length > 10_000_000) throw new Error('CSV exceeds the 10 MB limit.');
+  if (typeof text !== 'string') throw new TypeError('CSV input must be text.');
+  if (text.length > 10_000_000 || new TextEncoder().encode(text).byteLength > 10_000_000) throw new Error('CSV exceeds the 10 MB limit.');
   let rows, col, headers;
   for (const delim of [',', ';', '\t']) {
     try { rows = parseCSV(text, delim); } catch (e) { if (delim === ',') rows = null; continue; }
