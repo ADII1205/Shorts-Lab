@@ -37,3 +37,12 @@ export function reportCSV(videos, {hasSubscribers, isNet}) {
   });
   return [columns, ...rows].map(row => row.map(csvEscape).join(',')).join('\r\n');
 }
+
+export function viewTicks(maxViews) {
+  if (!Number.isSafeInteger(maxViews) || maxViews < 1) return [];
+  if (maxViews < 10) return [...new Set([1, maxViews])].filter(n=>n>0);
+  const step = Math.max(1, Math.ceil(Math.log10(maxViews)/6));
+  const ticks = [];
+  for (let value=10; value<=maxViews; value*=10**step) ticks.push(value);
+  return ticks;
+}
