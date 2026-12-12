@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { importCSV, parseCSV } from '../src/csv.js';
-import { summarize, segment, csvEscape } from '../src/analytics.js';
+import { summarize, segment, csvEscape, reportCSV } from '../src/analytics.js';
 
 test('handles BOM, CRLF, embedded newline, comma and quotes', () => {
   assert.deepEqual(parseCSV('\uFEFFA,B\r\n1,"comma, ""quotes""\nand newline"\r\n'), [['A','B'],['1','comma, "quotes"\nand newline']]);
@@ -30,4 +30,12 @@ test('reports missing video identifiers while excluding summary rows', () => {
   const report = importCSV('Content,Title,Views\n,,50\nTotal,,60\nabc,,10');
   assert.deepEqual(report.skipped, [2]);
   assert.equal(report.videos[0].title, 'abc');
+});
+
+test('export and reimport preserve missing, gained and net subscriber columns', () => {
+  for (const raw of ['Title,Views\nA,12', 'Title,Views,Subscribers gained\nA,12,0', 'Title,Views,Net subscribers\nA,12,-2']) {
+    const report = importCSV(raw);
+    const restored = importCSV(reportCSV(report.videos, report));
+    assert.deepEqual(restored, report);
+  }
 });
