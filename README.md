@@ -15,6 +15,12 @@ Requires Python 3 and Node.js 22 for development verification. No dependencies a
     # Open http://127.0.0.1:8080/
     npm test
 
+On Windows, if the `npm start` script cannot find `python3`, start the same local server directly in PowerShell:
+
+    py -3 -m http.server 8080 --bind 127.0.0.1
+
+Then open http://127.0.0.1:8080/. The command serves the repository root just like the npm script.
+
 Serve the repository root on any static host; there is no build command, environment variable, API key, or backend. Serve with HTTP(S), not by opening the HTML as a file; the app uses browser modules.
 
 ## Import a report
